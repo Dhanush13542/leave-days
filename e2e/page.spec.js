@@ -19,3 +19,11 @@ test('explains wrong dates, and recovers', async ({ page }) => {
   await expect(page.getByText('1 leave day', { exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toBeHidden();
 });
+
+test('names the holidays that take no leave day', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('First day').fill('2026-12-24');
+  await page.getByLabel('Last day').fill('2026-12-28');
+  await expect(page.getByText('2 leave days', { exact: true })).toBeVisible();
+  await expect(page.getByText('5 days off in all. Holiday: Christmas Day, 25 December')).toBeVisible();
+});
