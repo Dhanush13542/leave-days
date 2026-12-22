@@ -31,3 +31,12 @@ test('nothing outside public/ can be read, and nothing can be changed', async ()
   }
   assert.equal((await fetch(`${base}/health`, { method: 'POST' })).status, 405);
 });
+
+test('the API counts, and explains a wrong date', async () => {
+  const ok = await fetch(`${base}/api/leave-days?from=2026-12-10&to=2026-12-13`);
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).data.leaveDays, 2);
+  const bad = await fetch(`${base}/api/leave-days?from=2026-12-13&to=2026-12-10`);
+  assert.equal(bad.status, 400);
+  assert.deepEqual(await bad.json(), { success: false, message: 'The last day is before the first day.' });
+});

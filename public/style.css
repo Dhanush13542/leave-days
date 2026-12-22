@@ -14,3 +14,17 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.5 sys
 main { width: min(40rem, 100% - 2rem); margin: clamp(1.5rem, 8vh, 5rem) auto; }
 h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
 .lead { margin: 0.25rem 0 0; color: var(--soft); }
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-top: 2rem; }
+label { display: grid; gap: 0.35rem; font-weight: 600; }
+input { width: 100%; min-height: 3rem; padding: 0 0.85rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); color: inherit; font: inherit; }
+:focus-visible { outline: 3px solid var(--work); outline-offset: 2px; }
+#result { margin-top: 2.5rem; }
+#count { margin: 0; font-size: clamp(2.5rem, 12vw, 4rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+#detail { margin: 0.35rem 0 0; color: var(--soft); }
+#error { margin-top: 2rem; color: var(--alert); font-weight: 600; }
+/* one box for each day: filled when it takes a leave day */
+#days, #weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 3rem)); gap: 0.4rem; margin: 0; padding: 0; list-style: none; text-align: center; }
+#weekdays { margin: 1.5rem 0 0.35rem; color: var(--soft); font-size: 0.875rem; }
+#days li { display: grid; place-items: center; height: 2.75rem; border: 1px solid transparent; border-radius: 0.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#days .working { background: var(--work); color: var(--on-work); }
+#days .weekend { border-color: var(--line); color: var(--soft); }
