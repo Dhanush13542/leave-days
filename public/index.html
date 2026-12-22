@@ -4,13 +4,26 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Leave days</title>
+    <link rel="icon" href="/icon.svg" />
     <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
   </head>
   <body>
     <div id="root">
       <main>
         <h1>Leave days</h1>
-        <p class="lead">The calculator is on its way.</p>
+        <p class="lead">See how many leave days your time off uses.</p>
+        <form id="form">
+          <label>First day <input type="date" name="from" required /></label>
+          <label>Last day <input type="date" name="to" required /></label>
+        </form>
+        <section id="result" aria-live="polite" hidden>
+          <p id="count"></p>
+          <p id="detail"></p>
+          <div id="weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+          <ol id="days"></ol>
+        </section>
+        <p id="error" role="alert" hidden></p>
       </main>
     </div>
   </body>
