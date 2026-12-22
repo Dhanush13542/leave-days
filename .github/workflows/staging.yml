@@ -1,0 +1,34 @@
+name: Staging
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: vars.STAGING_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for Render to put this version on staging, then check it
+        env:
+          URL: ${{ vars.STAGING_URL }}
+        run: node scripts/release/smoke.js --api "$URL" --commit "$GITHUB_SHA" --wait 1200 --pages "$URL"
+      - name: Tell Slack
+        if: always()
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RESULT: ${{ job.status }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          URL: ${{ vars.STAGING_URL }}
+        run: node scripts/release/slack.js "$([ "$RESULT" = success ] && echo "On staging, ready to test:" || echo "Staging check FAILED:") ${MESSAGE%%$'\n'*} $URL"
