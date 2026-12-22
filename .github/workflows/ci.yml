@@ -1,0 +1,52 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Jira key in the title or the branch name
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+          KEYS: ${{ vars.JIRA_KEYS || 'KAN' }}
+        run: |
+          if grep -Eq "\b(${KEYS//,/|})-[0-9]+" <<< "$TITLE $BRANCH"; then exit 0; fi
+          echo "::error::Put the Jira key in the title or the branch name, for example: ${KEYS%%,*}-42: count holidays"
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-report
+          path: playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Tell Slack
+        if: always()
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RESULT: ${{ job.status }}
+          TITLE: ${{ github.event.pull_request.title }}
+          LINK: ${{ github.event.pull_request.html_url }}
+        run: |
+          [ -f scripts/release/slack.js ] || exit 0 # an earlier step failed before the code was there
+          node scripts/release/slack.js "$([ "$RESULT" = success ] && echo "Tests passed:" || echo "Tests FAILED:") $TITLE $LINK"
