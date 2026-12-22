@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { leaveDays } = require('./leaveDays');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -24,6 +25,13 @@ const createApp = ({ commit = process.env.RENDER_GIT_COMMIT || null } = {}) =>
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { success: false, message: 'Only GET is allowed.' });
     if (url.pathname === '/health') return json(res, 200, { success: true, commit });
     if (url.pathname === '/health/ready') return json(res, 200, { success: true });
+    if (url.pathname === '/api/leave-days') {
+      try {
+        return json(res, 200, { success: true, data: leaveDays(url.searchParams.get('from'), url.searchParams.get('to')) });
+      } catch (err) {
+        return json(res, 400, { success: false, message: err.message });
+      }
+    }
     const file = files.get(url.pathname === '/' ? '/index.html' : url.pathname);
     if (!file) return json(res, 404, { success: false, message: 'Not found.' });
     res.writeHead(200, { ...HEADERS, 'Content-Type': file.type, 'Cache-Control': 'no-cache' });
