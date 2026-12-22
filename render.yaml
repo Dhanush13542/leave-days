@@ -1,0 +1,22 @@
+# Two copies of the app on Render. Staging takes every version of main; production only what the Release workflow sends.
+services:
+  - type: web
+    name: leave-days-staging
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health/ready
+  - type: web
+    name: leave-days
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: false
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health/ready

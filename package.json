@@ -1,0 +1,13 @@
+{
+  "name": "leave-days",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Counts the working days in a leave. A small project to test the path from Jira task to production.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": { "@playwright/test": "^1.55.0" }
+}
