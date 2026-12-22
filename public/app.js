@@ -14,13 +14,14 @@ const showError = (message) => {
 const showResult = ({ total, leaveDays, days }) => {
   $('error').hidden = true;
   $('count').textContent = plural(leaveDays, 'leave day');
-  $('detail').textContent = `${plural(total, 'day')} off in all`;
+  const holidays = days.filter((d) => d.kind === 'holiday').map((d) => `${d.name}, ${format(d.date, { day: 'numeric', month: 'long' })}`);
+  $('detail').textContent = `${plural(total, 'day')} off in all${holidays.length ? `. ${holidays.length === 1 ? 'Holiday' : 'Holidays'}: ${holidays.join('; ')}` : ''}`;
   $('days').replaceChildren(
     ...days.map((day) => {
       const item = document.createElement('li');
       item.className = day.kind;
       item.textContent = format(day.date, { day: 'numeric' });
-      const label = `${format(day.date, { weekday: 'long' })} ${format(day.date, { day: 'numeric', month: 'long' })}: ${NAMES[day.kind]}`;
+      const label = `${format(day.date, { weekday: 'long' })} ${format(day.date, { day: 'numeric', month: 'long' })}: ${day.name || NAMES[day.kind]}`;
       item.title = label;
       item.setAttribute('aria-label', label);
       return item;

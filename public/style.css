@@ -7,6 +7,8 @@
   --line: light-dark(#b9c8c3, #3a4b47);
   --work: light-dark(#0b6b57, #46c4a4);
   --on-work: light-dark(#ffffff, #06211b);
+  --holiday: light-dark(#ffe1a3, #5a4210);
+  --on-holiday: light-dark(#4a3100, #ffe1a3);
   --alert: light-dark(#a3271c, #ff9d92);
 }
 * { box-sizing: border-box; }
@@ -28,3 +30,4 @@ input { width: 100%; min-height: 3rem; padding: 0 0.85rem; border: 1px solid var
 #days li { display: grid; place-items: center; height: 2.75rem; border: 1px solid transparent; border-radius: 0.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 #days .working { background: var(--work); color: var(--on-work); }
 #days .weekend { border-color: var(--line); color: var(--soft); }
+#days .holiday { background: var(--holiday); color: var(--on-holiday); }
