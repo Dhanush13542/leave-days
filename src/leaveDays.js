@@ -1,6 +1,14 @@
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_DAYS = 366;
 
+/** The holidays that fall on the same date every year (month-day). */
+const HOLIDAYS = {
+  '01-26': 'Republic Day',
+  '08-15': 'Independence Day',
+  '10-02': 'Gandhi Jayanti',
+  '12-25': 'Christmas Day',
+};
+
 /** 'YYYY-MM-DD' as a UTC time, or null when there is no such day (2026-02-30). */
 const parse = (text) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text || '')) return null;
@@ -22,8 +30,11 @@ const leaveDays = (from, to) => {
   const days = [];
   for (let time = start; time <= end; time += DAY) {
     const day = new Date(time);
+    const date = day.toISOString().slice(0, 10);
+    const name = HOLIDAYS[date.slice(5)];
     const weekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
-    days.push({ date: day.toISOString().slice(0, 10), kind: weekend ? 'weekend' : 'working' });
+    if (name) days.push({ date, kind: 'holiday', name });
+    else days.push({ date, kind: weekend ? 'weekend' : 'working' });
   }
   return { from, to, total: days.length, leaveDays: days.filter((d) => d.kind === 'working').length, days };
 };
