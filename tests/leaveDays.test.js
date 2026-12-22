@@ -22,3 +22,16 @@ test('dates that cannot be used are refused with a clear message', () => {
   assert.throws(() => leaveDays('2026-01-01', '2027-01-02'), /at most one year/);
   assert.equal(leaveDays('2026-01-01', '2027-01-01').total, 366);
 });
+
+test('a public holiday does not take a leave day, and is named', () => {
+  const r = leaveDays('2026-12-24', '2026-12-28'); // Thursday to Monday, with Christmas on the Friday
+  assert.equal(r.leaveDays, 2);
+  assert.deepEqual(r.days[1], { date: '2026-12-25', kind: 'holiday', name: 'Christmas Day' });
+  assert.equal(leaveDays('2027-01-26', '2027-01-26').leaveDays, 0);
+});
+
+test('a holiday on a weekend is still named, and is not counted twice', () => {
+  const r = leaveDays('2026-08-14', '2026-08-17'); // 15 August 2026 is a Saturday
+  assert.equal(r.leaveDays, 2);
+  assert.equal(r.days[1].name, 'Independence Day');
+});
